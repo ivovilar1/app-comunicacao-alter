@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Comunicador</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header id="header">
+    <div id="header-top">
+      <h1>Comunicador</h1>
+      <button id="btn-editar" type="button">Editar</button>
+    </div>
+    <nav id="filtros">
+      <button class="filtro ativo" data-categoria="todas" type="button">Tudo</button>
+      <button class="filtro" data-categoria="necessidades" type="button">Necessidades</button>
+      <button class="filtro" data-categoria="entretenimento" type="button">Entretenimento</button>
+      <button class="filtro" data-categoria="social" type="button">Social</button>
+    </nav>
+  </header>
+
+  <main id="grade"></main>
+
+  <!-- Modal de opções do cartão (modo edição) -->
+  <div id="modal-backdrop">
+    <div id="modal">
+      <h2 id="modal-titulo"></h2>
+
+      <div id="modal-opcoes">
+        <button id="btn-gravar" type="button">🎤 Gravar voz</button>
+        <button id="btn-importar" type="button">📁 Importar áudio</button>
+        <button id="btn-remover" type="button">🗑️ Remover áudio</button>
+      </div>
+
+      <div id="modal-gravacao">
+        <p id="gravacao-status">Toque em Iniciar para gravar</p>
+        <div id="gravacao-timer">0s</div>
+        <button id="btn-iniciar-rec" type="button">▶ Iniciar</button>
+        <button id="btn-parar-rec" type="button">⏹ Parar</button>
+        <div id="gravacao-acoes">
+          <button id="btn-ouvir-rec" type="button">▶ Ouvir</button>
+          <button id="btn-salvar-rec" type="button">✓ Salvar</button>
+          <button id="btn-regravar" type="button">↺ Regravar</button>
+        </div>
+      </div>
+
+      <button id="btn-modal-cancelar" type="button">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Input oculto para importar arquivo de áudio -->
+  <input type="file" id="input-audio" accept="audio/*">
+
+  <script src="app.js"></script>
+</body>
+</html>
