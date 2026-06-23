@@ -121,16 +121,30 @@ function tocarAudio(id, el) {
       try { audioMap[k].pause(); audioMap[k].currentTime = 0; } catch (e) {}
     }
   }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
 
   el.className = 'cartao ativo';
   setTimeout(function() {
     el.className = 'cartao';
   }, 200);
 
-  if (!audioMap[id]) return;
+  if (audioMap[id]) {
+    audioMap[id].currentTime = 0;
+    audioMap[id].play();
+    return;
+  }
 
-  audioMap[id].currentTime = 0;
-  audioMap[id].play();
+  // Padrão: voz sintetizada com o nome do cartão
+  if (window.speechSynthesis) {
+    var nome = '';
+    for (var i = 0; i < cartoes.length; i++) {
+      if (cartoes[i].id === id) { nome = cartoes[i].nome; break; }
+    }
+    var utt = new SpeechSynthesisUtterance(nome);
+    utt.lang = 'pt-BR';
+    utt.rate = 0.85;
+    window.speechSynthesis.speak(utt);
+  }
 }
 
 // ——— Indicador de áudio ———
