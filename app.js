@@ -18,6 +18,42 @@ var modoEdicao = false;
 var cartaoEmEdicao = null;
 var categoriaAtual = 'todas';
 
+// Web Audio API para amplificação de volume
+var audioCtx = null;
+var gainNode = null;
+var audioSourceNodes = {}; // id → MediaElementAudioSourceNode
+
+function obterAudioCtx() {
+  var Ctor = window.AudioContext || window.webkitAudioContext;
+  if (!Ctor) return null;
+  if (!audioCtx) {
+    audioCtx = new Ctor();
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 2.5;
+    gainNode.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function conectarAudioGain(id) {
+  if (!audioMap[id] || audioSourceNodes[id]) return;
+  var ctx = obterAudioCtx();
+  if (!ctx || !gainNode) return;
+  try {
+    var source = ctx.createMediaElementSource(audioMap[id]);
+    source.connect(gainNode);
+    audioSourceNodes[id] = source;
+  } catch (e) {}
+}
+
+function desconectarAudio(id) {
+  if (audioSourceNodes[id]) {
+    try { audioSourceNodes[id].disconnect(); } catch (e) {}
+    delete audioSourceNodes[id];
+  }
+}
+
 var mediaRecorder = null;
 var audioChunks = [];
 var audioPreviewBlob = null;
@@ -129,6 +165,7 @@ function tocarAudio(id, el) {
   }, 200);
 
   if (audioMap[id]) {
+    conectarAudioGain(id); // conecta ao gain na primeira vez (gesto do usuário)
     audioMap[id].currentTime = 0;
     audioMap[id].play();
     return;
@@ -215,7 +252,9 @@ inputAudio.addEventListener('change', function() {
   reader.onload = function(e) {
     var base64 = e.target.result;
     localStorage.setItem('audio_' + id, base64);
+    desconectarAudio(id);
     audioMap[id] = new Audio(base64);
+    conectarAudioGain(id);
     atualizarIndicador(id);
     fecharModal();
   };
@@ -302,7 +341,9 @@ document.getElementById('btn-salvar-rec').addEventListener('click', function() {
   reader.onload = function(e) {
     var base64 = e.target.result;
     localStorage.setItem('audio_' + id, base64);
+    desconectarAudio(id);
     audioMap[id] = new Audio(base64);
+    conectarAudioGain(id);
     atualizarIndicador(id);
     fecharModal();
   };
@@ -325,6 +366,7 @@ document.getElementById('btn-remover').addEventListener('click', function() {
   if (!cartaoEmEdicao) return;
   var id = cartaoEmEdicao;
   localStorage.removeItem('audio_' + id);
+  desconectarAudio(id);
   delete audioMap[id];
   atualizarIndicador(id);
   fecharModal();
